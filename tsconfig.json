@@ -1,15 +1,16 @@
 {
-  "compilerOptions": {
-	"target": "es2022",                                  
-	"module": "es2022",      
-	"outDir": "./dist",                   
-	"esModuleInterop": true,                             
-	"allowSyntheticDefaultImports": true,
-	"forceConsistentCasingInFileNames": true,            
-	"strict": true,                                      
-	"skipLibCheck": true,
-	"moduleResolution": "node",                                 
-  },
-  "include": ["src/**/*.ts", "bin/**/*.ts"],
-  "exclude": ["node_modules"]
+    "compilerOptions": {
+        "target": "es2023",
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "rootDir": ".",
+        "outDir": "./dist",
+        "types": ["node"],
+        "esModuleInterop": true,
+        "forceConsistentCasingInFileNames": true,
+        "strict": true,
+        "skipLibCheck": true
+    },
+    "include": ["src/**/*.ts", "bin/**/*.ts"],
+    "exclude": ["node_modules"]
 }
