@@ -1,6 +1,6 @@
 {
   "name": "@sirblob/mcp-selenium",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Selenium WebDriver MCP Server",
   "author": "SirBlobby",
   "license": "MIT",

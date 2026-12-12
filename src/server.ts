@@ -7,7 +7,7 @@ import { closeAllSessions } from './core/session.js';
 
 const server = new McpServer({
     name: 'MCP Selenium',
-    version: '1.0.3'
+    version: '1.0.4'
 });
 
 registerAllActions(server);
