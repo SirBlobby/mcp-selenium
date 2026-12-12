@@ -1,28 +1,56 @@
 # MCP Selenium
 
-A comprehensive Model Context Protocol (MCP) server implementation for Selenium WebDriver, enabling advanced browser automation through standardized MCP clients like Claude Desktop and other MCP-compatible applications.
+[![npm version](https://img.shields.io/npm/v/@sirblob/mcp-selenium)](https://www.npmjs.com/package/@sirblob/mcp-selenium) [![npm downloads](https://img.shields.io/npm/dt/@sirblob/mcp-selenium)](https://www.npmjs.com/package/@sirblob/mcp-selenium) [![GitHub issues](https://img.shields.io/github/issues/SirBlobby/mcp-selenium)](https://github.com/SirBlobby/mcp-selenium/issues) [![License](https://img.shields.io/github/license/SirBlobby/mcp-selenium)](LICENSE)
 
-**This allows AI assistants to control web browsers programmatically with 80+ automation tools.**
+A Model Context Protocol (MCP) server for Selenium WebDriver. It lets MCP clients such as Claude Desktop automate web browsers and inspect their network traffic with more than 90 tools.
 
-<img style="display: inline-block;" src="https://img.shields.io/npm/v/@sirblob/mcp-selenium">
-<img style="display: inline-block;" src="https://img.shields.io/npm/dt/@sirblob/mcp-selenium" >
-<img style="display: inline-block;" src="https://img.shields.io/github/issues/SirBlobby/mcp-selenium" >
+## Contents
+
+- [Installation](#installation)
+- [Usage](#usage)
+- [Supported Browsers](#supported-browsers)
+- [Available Tools](#available-tools)
+- [Configuration](#configuration)
+- [Development](#development)
+- [Troubleshooting](#troubleshooting)
 
 ## Installation
 
-Install the package using npm:
 ```bash
 npm install @sirblob/mcp-selenium
 ```
 
-Install the package using pnpm:
 ```bash
 pnpm install @sirblob/mcp-selenium
 ```
 
+```bash
+bun add @sirblob/mcp-selenium
+```
+
+To run the server with Bun instead of Node.js:
+
+```json
+{
+  "mcpServers": {
+    "selenium": {
+      "command": "bunx",
+      "args": ["--bun", "@sirblob/mcp-selenium"]
+    }
+  }
+}
+```
+
+### Requirements
+
+- **Node.js** 22.23.4+, 24.22.1+ or 26.12.1+
+- **A supported browser** installed on the machine
+- **Browser drivers** are managed automatically by Selenium
+
 ## Usage
 
 Add to your MCP client configuration:
+
 ```json
 {
   "mcpServers": {
@@ -35,165 +63,253 @@ Add to your MCP client configuration:
 ```
 
 ## Supported Browsers
-- **Chrome** - Full feature support including headless mode
-- **Firefox** - Full feature support including headless mode  
-- **Edge** - Full feature support including headless mode
-- **Safari** - Basic feature support (limited options)
+
+| Browser | Name | Platform | Headless | Network tools | DevTools tools |
+|---|---|---|---|---|---|
+| Chrome | `chrome` | All | Yes | Yes | Yes |
+| Edge | `edge` | All | Yes | Yes | Yes |
+| Firefox | `firefox` | All | Yes | Yes | No |
+| Safari | `safari` | macOS | No | No | No |
+| Internet Explorer | `ie` | Windows | No | No | No |
 
 ## Available Tools
 
-### Browser Management
-- **start_browser** - Launches a browser (Chrome, Firefox, Edge, or Safari) with optional configuration
-- **navigate** - Navigates to a specified URL
-- **close_session** - Closes the current browser session
-- **get_browser_status** - Gets the status of the current browser session
+### Sessions
 
-### Element Finding and Interaction
-- **find_element** - Finds an element using various locator strategies
-- **click_element** - Clicks on an element
-- **send_keys** - Sends text input to an element (typing)
-- **get_element_text** - Gets the text content of an element
-- **get_element_source** - Gets the HTML source code of an element and all its child elements
-- **upload_file** - Uploads a file using a file input element
-- **find_elements_by_xpath** - Finds multiple elements using XPath
-- **scroll_to_element** - Scrolls to bring an element into view
-- **highlight_element** - Highlights an element with a colored border for debugging
-- **find_parent_element** - Finds the parent element of a given element
-- **find_sibling_element** - Finds sibling elements of a given element
+| Tool | Description |
+|---|---|
+| `start_browser` | Launches a browser with optional configuration |
+| `navigate` | Navigates to a URL |
+| `close_session` | Closes the current browser session |
+| `get_browser_status` | Shows the current and open sessions |
 
-### Select Element Tools
-- **select_option_by_text** - Selects an option in a select element by its visible text
-- **select_option_by_value** - Selects an option in a select element by its value attribute
-- **select_option_by_index** - Selects an option in a select element by its index
-- **get_select_options** - Gets all available options from a select element
-- **get_selected_option** - Gets the currently selected option from a select element
+### Windows and Frames
 
-### Table Element Tools
-- **get_table_data** - Extracts all data from a table element
-- **get_table_cell** - Gets the content of a specific table cell by row and column
-- **click_table_cell** - Clicks on a specific table cell by row and column
-- **get_table_row_count** - Gets the number of rows in a table
-- **get_table_column_count** - Gets the number of columns in a table
-- **find_table_row_by_text** - Finds a table row that contains specific text
+| Tool | Description |
+|---|---|
+| `get_window_handles` | Gets all window handles |
+| `switch_to_window` | Switches to a window by handle |
+| `switch_to_window_by_title` | Switches to a window by title |
+| `switch_to_window_by_url` | Switches to a window by URL |
+| `close_window` | Closes the current window, ending the session if it is the last one |
+| `get_window_size` | Gets the window size |
+| `set_window_size` | Sets the window size |
+| `maximize_window` | Maximizes the window |
+| `switch_to_frame` | Switches to a frame by index, id or name |
+| `switch_to_default_content` | Switches back to the main document |
 
-### List Element Tools
-- **get_list_items** - Gets all items from a list element (ul or ol)
-- **get_list_item** - Gets a specific list item by index
-- **click_list_item** - Clicks on a specific list item by index
-- **click_list_item_by_text** - Clicks on a list item that contains specific text
-- **find_list_item_by_text** - Finds the index of a list item that contains specific text
-- **get_list_item_count** - Gets the number of items in a list
-- **get_nested_lists** - Gets information about nested lists within a list
-- **filter_list_items** - Filters list items based on text criteria
+### Cookies
 
-### Element State and Properties
-- **get_element_attribute** - Gets an attribute value from an element
-- **get_element_css_property** - Gets a CSS property value from an element
-- **is_element_displayed** - Checks if an element is visible
-- **is_element_enabled** - Checks if an element is enabled/interactive
-- **is_element_selected** - Checks if an element is selected (for checkboxes, radio buttons)
+| Tool | Description |
+|---|---|
+| `get_cookies` | Gets all cookies |
+| `add_cookie` | Adds a cookie |
+| `delete_cookie` | Deletes a cookie by name |
+| `delete_all_cookies` | Deletes all cookies |
 
-### Mouse and Keyboard Interactions
-- **hover** - Moves the mouse to hover over an element
-- **hover_element** - Alternative hover command for element interaction
-- **drag_and_drop** - Drags an element to another location
-- **double_click** - Double-clicks an element
-- **right_click** - Right-clicks an element (context menu)
-- **send_key_combination** - Sends keyboard combinations (Ctrl+C, Alt+Tab, etc.)
-- **press_key** - Simulates pressing a single keyboard key
+### Elements
 
-### Page Actions
-- **take_screenshot** - Captures a screenshot of the current page and saves it to the current directory with timestamp
-- **get_page_title** - Gets the current page title
-- **get_title** - Alternative method to get the current page title
-- **get_current_url** - Gets the current page URL
-- **get_page_source** - Gets the complete HTML source of the page
-- **page_source** - Alternative method to get the complete HTML source of the page
-- **refresh_page** - Refreshes the current page
-- **go_back** - Navigates back in browser history
-- **go_forward** - Navigates forward in browser history
+| Tool | Description |
+|---|---|
+| `find_element` | Finds an element |
+| `click_element` | Clicks an element |
+| `send_keys` | Types text into an element |
+| `get_element_text` | Gets the text of an element |
+| `upload_file` | Uploads a file through a file input |
+| `get_element_attribute` | Gets an attribute value |
+| `get_element_css_property` | Gets a CSS property value |
+| `get_element_source` | Gets the HTML of an element and its children |
+| `is_element_displayed` | Checks if an element is visible |
+| `is_element_enabled` | Checks if an element is enabled |
+| `is_element_selected` | Checks if a checkbox, radio button or option is selected |
+| `highlight_element` | Draws a red border around an element |
 
-### JavaScript Execution
-- **execute_javascript** - Executes JavaScript code in the browser
-- **execute_async_javascript** - Executes asynchronous JavaScript with callback support
+### Mouse and Keyboard
+
+| Tool | Description |
+|---|---|
+| `hover`, `hover_element` | Moves the mouse over an element |
+| `drag_and_drop` | Drags one element onto another |
+| `double_click` | Double clicks an element |
+| `right_click` | Right clicks an element |
+| `press_key` | Presses a key, such as `Enter`, `Tab` or `a` |
+| `send_key_combination` | Presses keys together, such as `Control` and `c` |
+
+### Select Elements
+
+| Tool | Description |
+|---|---|
+| `select_option_by_text` | Selects an option by visible text |
+| `select_option_by_value` | Selects an option by value |
+| `select_option_by_index` | Selects an option by index |
+| `get_select_options` | Gets all options |
+| `get_selected_option` | Gets the selected option |
+
+### Tables
+
+| Tool | Description |
+|---|---|
+| `get_table_data` | Gets headers and rows |
+| `get_table_cell` | Gets a cell by row and column |
+| `click_table_cell` | Clicks a cell by row and column |
+| `get_table_row_count` | Counts rows |
+| `get_table_column_count` | Counts columns |
+| `find_table_row_by_text` | Finds the row containing text |
+
+### Lists
+
+| Tool | Description |
+|---|---|
+| `get_list_items` | Gets all list items |
+| `get_list_item` | Gets an item by index |
+| `click_list_item` | Clicks an item by index |
+| `click_list_item_by_text` | Clicks an item by text |
+| `find_list_item_by_text` | Finds the index of an item by text |
+| `get_list_item_count` | Counts items |
+| `get_nested_lists` | Describes nested lists |
+| `filter_list_items` | Filters items by text |
+
+### Page
+
+| Tool | Description |
+|---|---|
+| `take_screenshot` | Saves a screenshot to a given path or the current directory |
+| `get_current_url` | Gets the current URL |
+| `get_title`, `get_page_title` | Gets the page title |
+| `get_page_source`, `page_source` | Gets the page HTML |
+| `go_back` | Goes back in history |
+| `go_forward` | Goes forward in history |
+| `refresh_page` | Reloads the page |
+| `execute_javascript` | Runs JavaScript |
+| `execute_async_javascript` | Runs asynchronous JavaScript with a callback |
 
 ### Scrolling
-- **scroll_to_element** - Scrolls to bring an element into view
-- **scroll_element_into_view** - Alternative method to scroll an element into view
-- **scroll_by_pixels** - Scrolls by a specified number of pixels
-- **scroll_to_coordinates** - Scrolls to specific coordinates on the page
-- **scroll_to_top** - Scrolls to the top of the page
-- **scroll_to_bottom** - Scrolls to the bottom of the page
 
-### Window Management
-- **get_window_size** - Gets the current window dimensions
-- **set_window_size** - Sets the window size
-- **maximize_window** - Maximizes the browser window
-- **get_window_handles** - Gets all open window handles
-- **switch_to_window** - Switches to a specific window by handle
-- **switch_to_window_by_title** - Switches to a window/tab by its title
-- **switch_to_window_by_url** - Switches to a window/tab by its URL
-- **close_window** - Closes the current window
-- **switch_to_frame** - Switches to a frame by ID or name
-- **switch_to_default_content** - Switches back to the main document
+| Tool | Description |
+|---|---|
+| `scroll_to_element` | Scrolls to an element with alignment options |
+| `scroll_element_into_view` | Scrolls an element to the top or bottom of the view |
+| `scroll_to_top` | Scrolls to the top |
+| `scroll_to_bottom` | Scrolls to the bottom |
+| `scroll_by_pixels` | Scrolls by an offset |
+| `scroll_to_coordinates` | Scrolls to a position |
 
-### Cookie Management
-- **get_cookies** - Gets all cookies for the current domain
-- **add_cookie** - Adds a new cookie
-- **delete_cookie** - Deletes a specific cookie
-- **delete_all_cookies** - Deletes all cookies
+### XPath
 
-### XPath Tools
-- **evaluate_xpath** - Evaluates an XPath expression and returns the result
-- **count_elements_by_xpath** - Counts elements matching an XPath expression
-- **get_xpath_text_content** - Gets text content from elements matching XPath
-- **get_element_source_by_xpath** - Gets HTML source of elements matching XPath
-- **get_element_xpath** - Gets the XPath of an element
-- **get_elements_xpath** - Gets XPath expressions for multiple elements
-- **get_element_attribute_by_xpath** - Gets an attribute value from an element using XPath
-- **find_element_by_xpath_attribute** - Finds elements by XPath and attribute values
-- **find_element_by_xpath_index** - Finds an element by XPath at a specific index
-- **click_element_by_xpath_text** - Clicks an element found by XPath containing specific text
+| Tool | Description |
+|---|---|
+| `evaluate_xpath` | Evaluates an expression |
+| `count_elements_by_xpath` | Counts matching elements |
+| `get_xpath_text_content` | Gets the text of matching elements |
+| `get_element_source_by_xpath` | Gets the HTML of matching elements |
+| `find_elements_by_xpath` | Finds multiple elements |
+| `get_element_attribute_by_xpath` | Gets an attribute value |
+| `click_element_by_xpath_text` | Clicks an element containing text |
+| `find_element_by_xpath_attribute` | Finds an element by attribute |
+| `find_element_by_xpath_index` | Finds an element by position in the matches |
+| `find_parent_element` | Finds the parent of an element |
+| `find_sibling_element` | Finds a sibling of an element |
+| `get_element_xpath` | Gets the XPath of an element |
+| `get_elements_xpath` | Gets the XPath of every matching element |
 
-## Advanced Element Operations
+### Network Capture
 
-### Element State and Properties
-- **get_element_attribute** - Gets an attribute value from an element
-- **get_element_css_property** - Gets a CSS property value from an element
-- **is_element_displayed** - Checks if an element is visible
-- **is_element_enabled** - Checks if an element is enabled/interactive
-- **is_element_selected** - Checks if an element is selected (for checkboxes, radio buttons)
+Chrome, Edge and Firefox.
 
-## Configuration Parameters
+| Tool | Description |
+|---|---|
+| `start_network_capture` | Starts recording requests and responses |
+| `stop_network_capture` | Stops recording |
+| `get_network_logs` | Gets recorded traffic, filtered by URL, method or status |
+| `get_response_body` | Gets the response body of a captured request |
+| `clear_network_logs` | Clears recorded traffic |
 
-### Browser Options
-Configure browser behavior with optional parameters:
+The last 1000 requests are kept.
+
+### Network Control
+
+Chrome, Edge and Firefox.
+
+| Tool | Description |
+|---|---|
+| `add_network_rule` | Blocks, mocks or changes headers of matching requests |
+| `list_network_rules` | Lists active rules |
+| `remove_network_rule` | Removes a rule |
+| `set_auth_credentials` | Answers HTTP authentication prompts |
+| `set_cache_behavior` | Enables or bypasses the browser cache |
+
+Mock an API response:
+
 ```json
 {
-  "headless": false,
-  "arguments": ["--window-size=1920,1080", "--disable-web-security", "--disable-dev-shm-usage"]
+  "action": "mock",
+  "urlContains": "/api/users",
+  "statusCode": 200,
+  "headers": { "content-type": "application/json" },
+  "body": "[]"
 }
 ```
 
-**Common Browser Arguments:**
-- `--headless=new` - Run in headless mode (Chrome/Edge)
-- `--window-size=width,height` - Set initial window size
-- `--disable-web-security` - Disable CORS restrictions
-- `--disable-dev-shm-usage` - Overcome limited resource problems
-- `--no-sandbox` - Disable sandbox (useful in containerized environments)
-- `--disable-gpu` - Disable GPU hardware acceleration
+### DevTools
+
+Chrome and Edge.
+
+| Tool | Description |
+|---|---|
+| `execute_cdp_command` | Runs a Chrome DevTools Protocol command |
+| `set_network_conditions` | Simulates offline, latency or limited bandwidth |
+| `clear_network_conditions` | Removes simulated conditions |
+
+## Configuration
+
+### Browser Options
+
+Passed to `start_browser`:
+
+```json
+{
+  "browser": "chrome",
+  "options": {
+    "headless": true,
+    "arguments": ["--window-size=1920,1080"],
+    "networking": true
+  }
+}
+```
+
+| Option | Browsers | Description |
+|---|---|---|
+| `headless` | Chrome, Edge, Firefox | Runs without a visible window |
+| `arguments` | Chrome, Edge, Firefox, IE | Extra command line arguments |
+| `networking` | Chrome, Edge, Firefox | Enables WebDriver BiDi for network tools (default: true) |
+| `technologyPreview` | Safari | Uses Safari Technology Preview |
+| `edgePath` | IE | Path to `msedge.exe` to run IE mode in Edge |
+
+Common arguments for Chrome and Edge:
+
+| Argument | Description |
+|---|---|
+| `--window-size=width,height` | Sets the initial window size |
+| `--disable-web-security` | Disables CORS restrictions |
+| `--disable-dev-shm-usage` | Avoids shared memory limits |
+| `--no-sandbox` | Disables the sandbox, useful in containers |
+| `--disable-gpu` | Disables GPU acceleration |
 
 ### Locator Strategies
-Multiple ways to find elements on the page:
-- **id** - Find by element ID (`<div id="myElement">`)
-- **css** - Find by CSS selector (`div.class-name`, `#id-name`)
-- **xpath** - Find by XPath expression (`//div[@class='example']`)
-- **name** - Find by name attribute (`<input name="username">`)
-- **tag** - Find by HTML tag name (`div`, `span`, `input`)
-- **class** - Find by class name (`class-name`)
 
-### Timeout Configuration
-Most tools accept an optional `timeout` parameter (default: 10000ms):
+| Strategy | Example value |
+|---|---|
+| `id` | `myElement` |
+| `css` | `div.class-name` |
+| `xpath` | `//div[@class='example']` |
+| `name` | `username` |
+| `tag` | `input` |
+| `class` | `class-name` |
+
+### Timeouts
+
+Element tools wait up to 10000 ms by default. `evaluate_xpath`, `count_elements_by_xpath`, `get_xpath_text_content` and `get_element_source_by_xpath` only wait when `timeout` is given.
+
 ```json
 {
   "by": "id",
@@ -202,27 +318,57 @@ Most tools accept an optional `timeout` parameter (default: 10000ms):
 }
 ```
 
-### Requirements
-- **Node.js** 22+ 
-- **npm** or **pnpm**
-- **Browser drivers** (automatically managed by Selenium)
-- **TypeScript** 5.0+ (dev dependency)
+## Development
+
+```bash
+npm install
+npm run build
+```
+
+Point your MCP client at the local build:
+
+```json
+{
+  "mcpServers": {
+    "selenium": {
+      "command": "node",
+      "args": ["/path/to/mcp-selenium/dist/bin/mcp-selenium.js"]
+    }
+  }
+}
+```
+
+### Project Structure
+
+```
+bin/               command line entry point
+src/
+  server.ts        server startup and shutdown
+  core/            sessions, locators, schemas, tool helpers
+  browsers/        browser launchers
+  network/         network capture and interception
+  types/           type declarations
+  actions/         tool definitions
+    session/       browser, window, cookies
+    elements/      element, interaction, select, table, list
+    page/          page, script, scroll
+    xpath/         evaluate, search, generate
+    network/       capture, rules, DevTools
+```
 
 ## Troubleshooting
 
-### Common Issues
-- **Driver not found**: Selenium automatically downloads drivers, but ensure you have the target browser installed
-- **Permission errors**: On Linux, you may need to install browser packages (`chromium-browser`, `firefox`, etc.)
-- **Timeout errors**: Increase timeout values for slow-loading pages
-- **Headless mode issues**: Some features may not work in headless mode (file uploads, certain interactions)
-
-### Platform-Specific Notes
-- **macOS**: Safari requires enabling automation in Safari preferences
-- **Linux**: May require additional dependencies for GUI browsers
-- **Windows**: Should work out of the box with standard browser installations
+- **Driver not found**: check that the browser is installed; Selenium downloads the driver
+- **Permission errors on Linux**: install the browser packages, such as `chromium` or `firefox`
+- **Timeout errors**: increase `timeout` for slow pages
+- **Network tools fail**: start the browser with `networking` enabled, using Chrome, Edge or Firefox
+- **Safari**: enable Allow Remote Automation in the Develop menu
+- **Internet Explorer**: tools that run page scripts may fail, because the IE engine does not support modern JavaScript
 
 ## License
-MIT License - see [LICENSE](LICENSE) file for details.
+
+MIT License, see [LICENSE](LICENSE).
 
 ## Acknowledgements
+
 Inspired by [@angiejones/mcp-selenium](https://github.com/angiejones/mcp-selenium)
